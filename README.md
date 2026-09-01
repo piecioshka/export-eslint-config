@@ -6,7 +6,7 @@
 [![downloads count](https://img.shields.io/npm/dt/export-eslint-config.svg)](https://www.npmjs.com/package/export-eslint-config)
 [![size](https://packagephobia.com/badge?p=export-eslint-config)](https://packagephobia.com/result?p=export-eslint-config)
 [![license](https://img.shields.io/npm/l/export-eslint-config.svg)](https://piecioshka.mit-license.org)
-[![github-ci](https://github.com/piecioshka/export-eslint-config/actions/workflows/testing.yml/badge.svg)](https://github.com/piecioshka/export-eslint-config/actions/workflows/testing.yml)
+[![github-ci](https://github.com/piecioshka/export-eslint-config/actions/workflows/ci.yml/badge.svg)](https://github.com/piecioshka/export-eslint-config/actions/workflows/ci.yml)
 
 🔨 Export any `eslint-config-*` project to default ESLint config file `.eslintrc`
 
