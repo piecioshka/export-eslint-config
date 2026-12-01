@@ -21,9 +21,24 @@ npm install -g export-eslint-config
 ```
 
 ```bash
+npm install eslint-config-piecioshka
 export-eslint-config piecioshka
-# this command will looking for configuration in "eslint-config-piecioshka"
+# reads "eslint-config-piecioshka" from ./node_modules and writes ./.eslintrc (plain JSON)
 ```
+
+Options:
+
+- `-f, --force` - overwrite an existing `.eslintrc` (without it the command refuses and exits with code 2)
+- `-h, --help` - show help
+- `-v, --version` - show version
+
+Exit codes: `0` success, `1` the `eslint-config-<suffix>` package is not installed, `2` invalid usage or `.eslintrc` already exists.
+
+> [!NOTE]
+> The output is the package object serialized with `JSON.stringify`: `extends` and `plugins` are not expanded, and values that are not JSON (functions, RegExp) are dropped. To see the fully resolved config, use ESLint itself: `npx eslint --print-config <file>`.
+
+> [!WARNING]
+> The `.eslintrc` format is deprecated in ESLint 9 (which uses `eslint.config.js` "flat config" by default) and removed in ESLint 10.
 
 ## License
 

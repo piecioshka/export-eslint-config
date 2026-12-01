@@ -4,6 +4,8 @@ var fs = require('fs');
 var CONFIG_FILE_NAME = '.eslintrc';
 
 module.exports = {
+    CONFIG_FILE_NAME: CONFIG_FILE_NAME,
+
     /**
      * Check that Node.js module is available.
      *
@@ -32,27 +34,22 @@ module.exports = {
 
     /**
      * Load Node.js module with ESLint configuration and returns pretty-print JSON string.
+     * The output is plain JSON (no comments), so it can be parsed with JSON.parse().
      *
-     * @param {string} eslintConfigModuleDescription Path to ESLint configuration Node.js package module.
+     * @param {{name: string, path: string}} eslintConfigModuleDescription Result of check().
      * @return {string} Pretty-print JSON.
      */
     convert: function (eslintConfigModuleDescription) {
         var eslintConfigModule = require(eslintConfigModuleDescription.path);
-        var results = [];
 
-        results.push('// Configuration of: ' + eslintConfigModuleDescription.name + '\n');
-        results.push(JSON.stringify(eslintConfigModule, null, 4));
-
-        return results.join('\n');
+        return JSON.stringify(eslintConfigModule, null, 4) + '\n';
     },
 
     /**
      * Create new file with rules.
      */
     build: function (eslintConfigRules) {
-        fs.writeFile(CONFIG_FILE_NAME, eslintConfigRules, function (err) {
-            if (err) throw err;
-            console.log('It is saved!');
-        });
+        fs.writeFileSync(CONFIG_FILE_NAME, eslintConfigRules);
+        console.log('It is saved!');
     }
 };

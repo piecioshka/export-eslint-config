@@ -1,50 +1,93 @@
 #!/usr/bin/env node
 
+var fs = require('fs');
 var lib = require('../src/main');
+var pkg = require('../package.json');
 
-function main() {
-    var suffix = process.argv[2];
-    var eslintConfigModuleDescription = '';
-    var rules;
+var HELP = [
+    'Usage:',
+    '  export-eslint-config <suffix> [--force]\n',
+    '  Export an installed eslint-config-<suffix> module to a .eslintrc file.\n',
+    'Arguments:',
+    '  suffix         Suffix of an eslint-config-* package in node_modules',
+    '                 (e.g. "piecioshka" -> eslint-config-piecioshka).\n',
+    'Options:',
+    '  -f, --force    Overwrite an existing .eslintrc file.',
+    '  -h, --help     Show this help and exit.',
+    '  -v, --version  Show version and exit.\n',
+    'Example:',
+    '  npm install eslint-config-piecioshka',
+    '  export-eslint-config piecioshka'
+].join('\n');
 
-    if (suffix === '-h' || suffix === '--help') {
-        console.log('Usage:');
-        console.log('  export-eslint-config <suffix>\n');
-        console.log('  Export an installed eslint-config-<suffix> module to a .eslintrc file.\n');
-        console.log('Arguments:');
-        console.log('  suffix      Suffix of an eslint-config-* package in node_modules');
-        console.log('              (e.g. "piecioshka" -> eslint-config-piecioshka).\n');
-        console.log('Options:');
-        console.log('  -h, --help  Show this help and exit.\n');
-        console.log('Example:');
-        console.log('  npm install eslint-config-piecioshka');
-        console.log('  export-eslint-config piecioshka');
-        return;
+function parseArgs(argv) {
+    var options = { force: false, help: false, version: false, suffixes: [], unknown: [] };
+
+    argv.forEach(function (arg) {
+        if (arg === '-h' || arg === '--help') {
+            options.help = true;
+        } else if (arg === '-v' || arg === '--version') {
+            options.version = true;
+        } else if (arg === '-f' || arg === '--force') {
+            options.force = true;
+        } else if (arg.charAt(0) === '-') {
+            options.unknown.push(arg);
+        } else {
+            options.suffixes.push(arg);
+        }
+    });
+
+    return options;
+}
+
+function usageError(message) {
+    console.error('ERROR: ' + message + '\n');
+    console.error(HELP);
+    return 2;
+}
+
+function main(argv) {
+    var options = parseArgs(argv);
+    var description;
+
+    if (options.help) {
+        console.log(HELP);
+        return 0;
     }
 
-    if (!suffix) {
-        console.error('ERROR: Please passed suffix name.\n');
-        console.error('Usage:');
-        console.error('  export-eslint-config SUFFIX\n');
-        console.error('  SUFFIX  Suffix of eslint-config-* project.');
-        console.error('          Search project in node_modules directory like eslint-config-SUFFIX,');
-        console.error('          covert module to .eslintrc format and export to file.');
-        return;
+    if (options.version) {
+        console.log(pkg.version);
+        return 0;
+    }
+
+    if (options.unknown.length > 0) {
+        return usageError('Unknown option: ' + options.unknown.join(', '));
+    }
+
+    if (options.suffixes.length === 0) {
+        return usageError('Missing <suffix> argument.');
+    }
+
+    if (options.suffixes.length > 1) {
+        return usageError('Too many arguments: ' + options.suffixes.join(' '));
     }
 
     try {
-        // Check that Node.js module exists.
-        eslintConfigModuleDescription = lib.check(suffix);
+        description = lib.check(options.suffixes[0]);
     } catch (e) {
-        console.error('ERROR: Please install "eslint-config-' + suffix + '" before attempt to export configuration file!');
-        console.error('ERROR: Try to run "npm install eslint-config-' + suffix + '"');
+        var name = 'eslint-config-' + options.suffixes[0];
+        console.error('ERROR: Package "' + name + '" not found in ./node_modules.');
+        console.error('Install it first: npm install ' + name);
+        return 1;
     }
 
-    // Load module and returns JSON format.
-    rules = lib.convert(eslintConfigModuleDescription);
+    if (fs.existsSync(lib.CONFIG_FILE_NAME) && !options.force) {
+        console.error('ERROR: ' + lib.CONFIG_FILE_NAME + ' already exists. Use --force to overwrite it.');
+        return 2;
+    }
 
-    // Build file.
-    lib.build(rules);
+    lib.build(lib.convert(description));
+    return 0;
 }
 
-main();
+process.exitCode = main(process.argv.slice(2));
